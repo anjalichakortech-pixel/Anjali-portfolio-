@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Portfolio of Anjali Chakor — Creative Mind. Technology Driven. First-year engineering student, AI enthusiast, video editor, and graphic designer." />
+  <meta name="theme-color" content="#03030A" />
+  <title>Anjali Chakor — Creative Mind. Technology Driven.</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Syne:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+  <script src="js/tailwind-config.js"></script>
+
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body class="bg-[#03030A] text-slate-100 selection:bg-violet-500/35 selection:text-cyan-200">
+
+  <!-- Background cosmic layers -->
+  <div class="cosmic-mesh pointer-events-none fixed inset-0 z-0"></div>
+  <div class="bg-cyber-grid pointer-events-none fixed inset-0 z-0 opacity-70"></div>
+  <div class="noise-overlay pointer-events-none fixed inset-0 z-[1]"></div>
+
+  <!-- 3D WebGL Scene (Three.js) / Fallback Starfield -->
+  <div id="scene3d" class="pointer-events-none fixed inset-0 z-0 overflow-hidden" aria-hidden="true"></div>
+  <canvas id="bg-canvas-fallback" aria-hidden="true"></canvas>
+
+  <!-- Custom Cursor (desktop) -->
+  <div id="cursor-ring" aria-hidden="true"></div>
+  <div id="cursor-dot" aria-hidden="true"></div>
+
+  <!-- Scroll Progress Hairline -->
+  <div id="scroll-progress" class="fixed left-0 top-0 z-[75] h-[2px] w-0 bg-gradient-to-r from-violet-500 via-blue-500 to-cyan-400"></div>
+
+  <!-- Preloader -->
+  <div id="preloader" class="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-[#03030A]">
+    <div class="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(124,58,237,.22)_0%,transparent_60%)]"></div>
+    <div class="relative flex flex-col items-center gap-5 px-6 text-center">
+      <div class="flex h-14 w-14 items-center justify-center rounded-2xl border border-violet-400/35 bg-violet-500/10 font-display text-lg font-bold tracking-wider text-white shadow-[0_0_40px_rgba(139,92,246,.35)]">AC</div>
+      <p class="font-display text-3xl font-bold tracking-[0.18em] text-white sm:text-4xl">ANJALI <span class="text-gradient-accent">CHAKOR</span></p>
+      <p class="font-mono text-xs uppercase tracking-[0.3em] text-slate-400">Creative Mind. Technology Driven.</p>
+      <div class="mt-3 w-56 sm:w-64">
+        <div class="mb-2 flex justify-between font-mono text-[11px] text-slate-400">
+          <span>Initializing Experience</span>
+          <span id="preload-pct" class="text-cyan-300">000%</span>
+        </div>
+        <div class="h-[2px] w-full overflow-hidden rounded-full bg-white/10">
+          <div id="preload-bar" class="h-full w-0 rounded-full bg-gradient-to-r from-violet-500 via-blue-500 to-cyan-400"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Navigation -->
+  <header class="fixed left-0 right-0 top-0 z-[60] px-4 pt-4 sm:px-6 lg:px-8">
+    <div id="navbar-shell" class="mx-auto flex max-w-6xl items-center justify-between rounded-full border border-white/[0.08] bg-[#060714]/55 px-4 py-2.5 backdrop-blur-xl transition-all duration-300 sm:px-5">
+      <a href="#home" class="group flex items-center gap-2.5">
+        <span class="flex h-9 w-9 items-center justify-center rounded-full border border-violet-400/35 bg-gradient-to-br from-violet-500/25 via-blue-500/15 to-cyan-400/20 font-display text-xs font-bold tracking-wider text-white transition-transform duration-300 group-hover:scale-105">AC</span>
+        <span class="hidden font-display text-sm font-semibold tracking-wide text-slate-100 sm:inline">Anjali <span class="text-gradient-accent">Chakor</span></span>
+      </a>
+
+      <nav class="hidden items-center gap-1 lg:flex" aria-label="Primary">
+        <a href="#home" data-nav="home" class="nav-link pill-active rounded-full px-3.5 py-1.5 text-xs font-medium text-slate-300 transition">Home</a>
+        <a href="#about" data-nav="about" class="nav-link rounded-full px-3.5 py-1.5 text-xs font-medium text-slate-400 transition hover:text-white">About</a>
+        <a href="#skills" data-nav="skills" class="nav-link rounded-full px-3.5 py-1.5 text-xs font-medium text-slate-400 transition hover:text-white">Skills</a>
+        <a href="#projects" data-nav="projects" class="nav-link rounded-full px-3.5 py-1.5 text-xs font-medium text-slate-400 transition hover:text-white">Projects</a>
+        <a href="#experience" data-nav="experience" class="nav-link rounded-full px-3.5 py-1.5 text-xs font-medium text-slate-400 transition hover:text-white">Experience</a>
+        <a href="#vision" data-nav="vision" class="nav-link rounded-full px-3.5 py-1.5 text-xs font-medium text-slate-400 transition hover:text-white">Vision</a>
+        <a href="#gallery" data-nav="gallery" class="nav-link rounded-full px-3.5 py-1.5 text-xs font-medium text-slate-400 transition hover:text-white">Gallery</a>
+      </nav>
+
+      <div class="flex items-center gap-2">
+        <a href="#connect" class="group inline-flex items-center gap-1.5 rounded-full border border-cyan-400/30 bg-gradient-to-r from-violet-600/85 via-blue-600/85 to-cyan-500/85 px-4 py-1.5 text-xs font-semibold text-white shadow-[0_0_24px_-6px_rgba(6,182,212,.55)] transition hover:scale-[1.03]">
+          <span>Connect</span>
+          <svg class="h-3.5 w-3.5 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M7 17L17 7M7 7h10v10"/></svg>
+        </a>
+        <button id="mobile-menu-btn" type="button" aria-label="Toggle Menu" class="flex h-9 w-9 items-center justify-center rounded-full border border-white/10 bg-white/5 text-slate-200 lg:hidden">
+          <svg id="menu-icon-open" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+          <svg id="menu-icon-close" class="hidden h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Mobile Drawer -->
+  <div id="mobile-drawer" class="fixed inset-0 z-[55] hidden flex-col justify-between bg-[#03030A]/96 px-6 pb-10 pt-24 backdrop-blur-2xl lg:hidden">
+    <nav class="flex flex-col gap-2">
+      <a href="#home" class="mob-link border-b border-white/[0.06] py-3.5 font-display text-2xl font-semibold text-slate-200">Home</a>
+      <a href="#about" class="mob-link border-b border-white/[0.06] py-3.5 font-display text-2xl font-semibold text-slate-200">About</a>
+      <a href="#skills" class="mob-link border-b border-white/[0.06] py-3.5 font-display text-2xl font-semibold text-slate-200">Skills</a>
+      <a href="#projects" class="mob-link border-b border-white/[0.06] py-3.5 font-display text-2xl font-semibold text-slate-200">Projects</a>
+      <a href="#experience" class="mob-link border-b border-white/[0.06] py-3.5 font-display text-2xl font-semibold text-slate-200">Experience</a>
+      <a href="#vision" class="mob-link border-b border-white/[0.06] py-3.5 font-display text-2xl font-semibold text-slate-200">Vision</a>
+      <a href="#gallery" class="mob-link border-b border-white/[0.06] py-3.5 font-display text-2xl font-semibold text-slate-200">Gallery</a>
+      <a href="#connect" class="mob-link py-3.5 font-display text-2xl font-semibold text-cyan-300">Connect</a>
+    </nav>
+    <p class="text-center font-mono text-[11px] uppercase tracking-[0.28em] text-violet-300/80">Creative Mind. Technology Driven.</p>
+  </div>
+
+  <!-- MAIN CONTENT -->
+  <main class="relative z-10">
+
+    <!-- HERO SECTION -->
+    <section id="home" class="relative flex min-h-screen items-center px-5 pb-20 pt-28 sm:px-8 lg:px-10 lg:pt-32">
+      <div class="mx-auto grid w-full max-w-6xl items-center gap-12 lg:grid-cols-12 lg:gap-8">
+        <!-- Left Typography -->
+        <div class="order-2 lg:order-1 lg:col-span-7">
+          <div class="mb-6 inline-flex items-center gap-2.5 rounded-full border border-violet-400/25 bg-violet-500/10 px-4 py-1.5 backdrop-blur-md">
+            <span class="relative flex h-2 w-2">
+              <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-cyan-400 opacity-75"></span>
+              <span class="relative inline-flex h-2 w-2 rounded-full bg-cyan-300"></span>
+            </span>
+            <span class="font-mono text-[11px] uppercase tracking-[0.22em] text-cyan-200">Creative Mind. Technology Driven.</span>
+          </div>
+
+          <p class="font-mono text-xs uppercase tracking-[0.34em] text-slate-400 sm:text-sm">Hello, I am</p>
+          <h1 class="mt-1 font-display font-extrabold leading-[0.94] tracking-[-0.03em]">
+            <span class="block text-[clamp(3.2rem,8.2vw,6.3rem)] text-white">ANJALI</span>
+            <span class="text-gradient-hero block text-[clamp(3.2rem,8.2vw,6.3rem)]">CHAKOR</span>
+          </h1>
+
+          <!-- Animated Rotating Title -->
+          <div class="mt-6 flex min-h-[2.6rem] items-center gap-3">
+            <span class="h-[1px] w-10 bg-gradient-to-r from-violet-400 to-cyan-400"></span>
+            <span id="rotating-role" class="role-text role-in font-display text-xl font-semibold tracking-wide text-cyan-200 sm:text-2xl">Engineering Student</span>
+          </div>
+
+          <p class="mt-5 max-w-xl text-sm leading-relaxed text-slate-300/90 sm:text-base sm:leading-7">
+            First-year engineering student passionate about AI, technology, creativity, digital content and entrepreneurship.
+          </p>
+
+          <div class="mt-8 flex flex-wrap items-center gap-4">
+            <a href="#projects" class="group inline-flex items-center gap-2.5 rounded-full bg-gradient-to-r from-violet-600 via-blue-600 to-cyan-500 px-7 py-3.5 text-sm font-semibold text-white shadow-[0_0_40px_-10px_rgba(124,58,237,.85)] transition hover:scale-[1.03]">
+              <span>Explore My Work</span>
+              <svg class="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:translate-y-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M7 7l10 10M17 7v10H7"/></svg>
+            </a>
+            <a href="#connect" class="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.04] px-6 py-3.5 text-sm font-medium text-slate-200 backdrop-blur-md transition hover:border-cyan-400/45 hover:bg-white/[0.08] hover:text-white">
+              <svg class="h-4 w-4 text-cyan-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>
+              <span>Get in Touch</span>
+            </a>
+          </div>
+
+          <div class="mt-10 flex flex-wrap gap-x-6 gap-y-2 border-t border-white/[0.07] pt-6 font-mono text-[11px] uppercase tracking-[0.2em] text-slate-400">
+            <span class="flex items-center gap-2">
+              <span class="h-1.5 w-1.5 rounded-full bg-violet-400"></span>
+              AI &amp; Creative Tech
+            </span>
+            <span class="flex items-center gap-2">
+              <span class="h-1.5 w-1.5 rounded-full bg-cyan-400"></span>
+              IIT Bombay E-Summit 2026 Visitor
+            </span>
+          </div>
+        </div>
+
+        <!-- Right 3D Floating Portrait -->
+        <div class="order-1 flex justify-center lg:order-2 lg:col-span-5 lg:justify-end">
+          <div id="portrait-tilt-wrap" class="relative w-full max-w-[330px] sm:max-w-[375px] lg:max-w-[400px]" style="perspective: 1100px;">
+            <div class="pulse-glow pointer-events-none absolute -inset-6 rounded-full bg-gradient-to-tr from-violet-600/35 via-blue-500/20 to-cyan-400/30 blur-3xl"></div>
+            <div class="spin-slow pointer-events-none absolute -inset-5 rounded-full border border-dashed border-violet-400/25"></div>
+            <div class="spin-slow-rev pointer-events-none absolute -inset-10 hidden rounded-full border border-cyan-400/15 sm:block">
+              <span class="absolute -top-1 left-1/2 h-2 w-2 -translate-x-1/2 rounded-full bg-cyan-300 shadow-[0_0_16px_rgba(34,211,238,.95)]"></span>
+            </div>
+
+            <div id="portrait-tilt-card" class="tilt-card glass-panel relative overflow-hidden rounded-[2rem] border border-white/15 p-2.5 shadow-[0_30px_90px_-20px_rgba(0,0,0,.85)]">
+              <div class="relative aspect-[3/4] overflow-hidden rounded-[1.5rem] bg-[#0b0d1d]">
+                <img
+                  src="images/anjali-portrait.jpg"
+                  alt="Anjali Chakor — Professional Portrait"
+                  class="h-full w-full object-cover object-top transition-transform duration-700 hover:scale-[1.03]"
+                />
+                <div class="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[#050614]/90 via-[#050614]/35 to-transparent"></div>
+                <div class="absolute inset-x-4 bottom-4 flex items-end justify-between">
+                  <div>
+                    <p class="font-display text-base font-bold tracking-wide text-white">Anjali Chakor</p>
+                    <p class="font-mono text-[10px] uppercase tracking-[0.2em] text-cyan-300/90">First-Year Engineering Student</p>
+                  </div>
+                  <span class="rounded-full border border-white/15 bg-black/40 px-2.5 py-1 font-mono text-[10px] text-slate-200 backdrop-blur-md">01</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Floating micro-badges -->
+            <div class="float-y glass-panel absolute -left-4 top-8 hidden items-center gap-2.5 rounded-2xl border border-violet-400/25 px-3.5 py-2.5 sm:flex">
+              <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-gradient-to-br from-violet-500/30 to-cyan-500/30 text-cyan-300">✦</span>
+              <div class="leading-tight">
+                <p class="text-[11px] font-semibold text-white">AI Enthusiast</p>
+                <p class="font-mono text-[9px] uppercase tracking-wider text-slate-400">Creative Builder</p>
+              </div>
+            </div>
+            <div class="float-y-delay glass-panel absolute -right-3 bottom-12 hidden rounded-2xl border border-cyan-400/25 px-3.5 py-2 sm:block">
+              <p class="font-mono text-[9px] uppercase tracking-[0.2em] text-cyan-300">Focus</p>
+              <p class="text-xs font-semibold text-white">Tech + Design</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ABOUT SECTION -->
+    <section id="about" class="relative py-24 sm:py-32">
+      <!-- Marquee -->
+      <div class="mb-20 overflow-hidden border-y border-white/[0.06] bg-white/[0.015] py-4 backdrop-blur-sm">
+        <div id="marquee-content" class="marquee-track flex w-max items-center gap-10 whitespace-nowrap"></div>
+      </div>
+
+      <div class="mx-auto max-w-6xl px-5 sm:px-8 lg:px-10">
+        <div class="reveal mb-12 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <p class="font-mono text-xs uppercase tracking-[0.3em] text-cyan-300/90">01 / About Me</p>
+            <h2 class="mt-2 font-display text-3xl font-bold tracking-tight text-white sm:text-5xl">Where Creativity Meets <span class="text-gradient-accent">Engineering</span></h2>
+          </div>
+          <p class="font-mono text-[11px] uppercase tracking-[0.18em] text-slate-400">First-Year Engineering Student · India</p>
+        </div>
+
+        <div class="grid gap-8 lg:grid-cols-12">
+          <div class="reveal glass-panel relative overflow-hidden rounded-3xl p-7 sm:p-10 lg:col-span-7">
+            <div class="pointer-events-none absolute -right-24 -top-24 h-64 w-64 rounded-full bg-violet-600/20 blur-3xl"></div>
+            <p class="relative font-display text-xl font-medium leading-snug text-white sm:text-3xl sm:leading-tight">
+              “First-year engineering student passionate about AI, technology, creativity, digital content and entrepreneurship.”
+            </p>
+            <p class="relative mt-6 text-sm leading-relaxed text-slate-300/90 sm:text-base sm:leading-8">
+              I enjoy learning new skills, experimenting with AI tools and building innovative projects that bridge visual storytelling with purposeful software engineering.
+            </p>
+            <div class="relative mt-8 flex flex-wrap gap-3">
+              <span class="rounded-full border border-white/10 bg-white/[0.04] px-4 py-1.5 font-mono text-[11px] text-slate-200">Artificial Intelligence</span>
+              <span class="rounded-full border border-white/10 bg-white/[0.04] px-4 py-1.5 font-mono text-[11px] text-slate-200">Digital Content</span>
+              <span class="rounded-full border border-white/10 bg-white/[0.04] px-4 py-1.5 font-mono text-[11px] text-slate-200">Web Foundations</span>
+              <span class="rounded-full border border-white/10 bg-white/[0.04] px-4 py-1.5 font-mono text-[11px] text-slate-200">Entrepreneurship</span>
+            </div>
+          </div>
+
+          <div class="reveal glass-panel flex flex-col justify-between rounded-3xl p-6 sm:p-8 lg:col-span-5">
+            <div class="flex items-center justify-between">
+              <span class="font-mono text-[11px] uppercase tracking-[0.24em] text-violet-300">Mindset</span>
+              <span class="rounded-full border border-cyan-400/25 bg-cyan-500/10 px-3 py-1 font-mono text-[10px] uppercase tracking-wider text-cyan-200">Always Learning</span>
+            </div>
+            <div class="my-8 space-y-3">
+              <h3 class="font-display text-2xl font-bold text-white sm:text-3xl">Creative Mind. Technology Driven.</h3>
+              <p class="text-sm leading-relaxed text-slate-400">Focused on building real intuition across design, video storytelling, AI tools, and core computer science—turning curiosity into tangible projects.</p>
+            </div>
+            <div class="grid grid-cols-2 gap-3 border-t border-white/[0.07] pt-5">
+              <div><p class="text-gradient-accent font-display text-2xl font-bold">04</p><p class="font-mono text-[10px] uppercase tracking-[0.18em] text-slate-400">Core Projects</p></div>
+              <div><p class="text-gradient-accent font-display text-2xl font-bold">10</p><p class="font-mono text-[10px] uppercase tracking-[0.18em] text-slate-400">Active Skills</p></div>
+            </div>
+          </div>
+        </div>
+
+        <div id="about-pillars" class="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4"></div>
+      </div>
+    </section>
+
+    <!-- SKILLS SECTION -->
+    <section id="skills" class="relative py-24 sm:py-32">
+      <div class="mx-auto max-w-6xl px-5 sm:px-8 lg:px-10">
+        <div class="reveal mb-12 flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+          <div>
+            <p class="font-mono text-xs uppercase tracking-[0.3em] text-violet-300">02 / Capabilities &amp; Toolkit</p>
+            <h2 class="mt-2 font-display text-3xl font-bold tracking-tight text-white sm:text-5xl">My <span class="text-gradient-accent">Skills</span></h2>
+          </div>
+          <div id="skill-filters" class="flex flex-wrap gap-2 rounded-full border border-white/10 bg-white/[0.03] p-1.5 backdrop-blur-md"></div>
+        </div>
+        <div id="skills-grid" class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5"></div>
+      </div>
+    </section>
+
+    <!-- PROJECTS SECTION -->
+    <section id="projects" class="relative py-24 sm:py-32">
+      <div class="mx-auto max-w-6xl px-5 sm:px-8 lg:px-10">
+        <div class="reveal mb-12 flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+          <div>
+            <p class="font-mono text-xs uppercase tracking-[0.3em] text-cyan-300/90">03 / Selected Work</p>
+            <h2 class="mt-2 font-display text-3xl font-bold tracking-tight text-white sm:text-5xl">Featured <span class="text-gradient-accent">Projects</span></h2>
+            <p class="mt-3 max-w-lg text-sm text-slate-400 sm:text-base">Click any card to inspect the full concept breakdown, tools applied, and placeholder screenshot &amp; repository slots.</p>
+          </div>
+          <div id="project-filters" class="flex flex-wrap gap-2 rounded-full border border-white/10 bg-white/[0.03] p-1.5 backdrop-blur-md"></div>
+        </div>
+        <div id="projects-grid" class="grid gap-6 md:grid-cols-2"></div>
+      </div>
+    </section>
+
+    <!-- EXPERIENCE SECTION -->
+    <section id="experience" class="relative py-24 sm:py-32">
+      <div class="mx-auto max-w-5xl px-5 sm:px-8 lg:px-10">
+        <div class="reveal mb-14 text-center">
+          <p class="font-mono text-xs uppercase tracking-[0.3em] text-violet-300">04 / Journey &amp; Exposure</p>
+          <h2 class="mt-2 font-display text-3xl font-bold tracking-tight text-white sm:text-5xl">Experience &amp; <span class="text-gradient-accent">Learning Path</span></h2>
+          <p class="mx-auto mt-3 max-w-xl text-sm text-slate-400 sm:text-base">Authentic milestones reflecting curiosity, hands-on exploration, and continuous growth in technology, design, and entrepreneurship.</p>
+        </div>
+        <div class="relative mx-auto max-w-3xl pl-8 sm:pl-12">
+          <div class="absolute bottom-2 left-3 top-2 w-[2px] rounded-full bg-white/[0.08] sm:left-4"></div>
+          <div id="timeline-beam" class="absolute bottom-2 left-3 top-2 w-[2px] origin-top rounded-full bg-gradient-to-b from-violet-500 via-blue-400 to-cyan-300 shadow-[0_0_16px_rgba(34,211,238,.8)] sm:left-4" style="transform: scaleY(0);"></div>
+          <div id="experience-list" class="space-y-8"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VISION SECTION -->
+    <section id="vision" class="relative overflow-hidden py-24 sm:py-32">
+      <div class="pointer-events-none absolute inset-x-0 top-1/2 h-[520px] -translate-y-1/2 bg-[radial-gradient(ellipse_60%_50%_at_50%_50%,rgba(124,58,237,.18),rgba(6,182,212,.08)_45%,transparent_75%)]"></div>
+      <div class="relative mx-auto max-w-6xl px-5 sm:px-8 lg:px-10">
+        <div class="reveal glass-panel relative overflow-hidden rounded-[2rem] border border-white/12 p-8 sm:p-12 lg:p-14">
+          <div class="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-cyan-500/18 blur-3xl"></div>
+          <div class="pointer-events-none absolute -bottom-24 -left-24 h-72 w-72 rounded-full bg-violet-600/22 blur-3xl"></div>
+          <div class="relative max-w-3xl">
+            <p class="font-mono text-xs uppercase tracking-[0.3em] text-cyan-300/90">05 / Future Vision</p>
+            <h2 class="mt-3 font-display text-3xl font-bold leading-tight tracking-tight text-white sm:text-5xl">Shaping Meaningful Technology with <span class="text-gradient-hero">AI &amp; Creative Ambition</span></h2>
+            <p class="mt-5 text-sm leading-relaxed text-slate-300/90 sm:text-base sm:leading-7">Looking ahead, my goal is to grow into an AI professional who builds innovative digital products, explores startups and entrepreneurship, and creates meaningful technology solutions with real human impact.</p>
+          </div>
+          <div id="vision-grid" class="relative mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- GALLERY SECTION -->
+    <section id="gallery" class="relative py-24 sm:py-32">
+      <div class="mx-auto max-w-6xl px-5 sm:px-8 lg:px-10">
+        <div class="reveal mb-12 flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+          <div>
+            <p class="font-mono text-xs uppercase tracking-[0.3em] text-violet-300">06 / Visual Archive</p>
+            <h2 class="mt-2 font-display text-3xl font-bold tracking-tight text-white sm:text-5xl">Photo <span class="text-gradient-accent">Gallery</span></h2>
+            <p class="mt-3 max-w-lg text-sm text-slate-400 sm:text-base">Personal portrait, IIT Bombay E-Summit 2026 moments, certificates, and project visuals. Placeholder frames are ready for your uploaded photos.</p>
+          </div>
+          <div id="gallery-filters" class="flex flex-wrap gap-2 rounded-2xl border border-white/10 bg-white/[0.03] p-1.5 backdrop-blur-md sm:rounded-full"></div>
+        </div>
+        <div id="gallery-grid" class="grid gap-5 sm:grid-cols-2 lg:grid-cols-4"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- CONNECT & FOOTER -->
+  <footer id="connect" class="relative z-10 pb-12 pt-24 sm:pt-32">
+    <div class="mx-auto max-w-6xl px-5 sm:px-8 lg:px-10">
+      <div class="reveal glass-panel relative overflow-hidden rounded-[2rem] border border-white/12 px-6 py-12 text-center sm:px-12 sm:py-16">
+        <div class="pointer-events-none absolute left-1/2 top-0 h-64 w-96 -translate-x-1/2 rounded-full bg-gradient-to-b from-violet-600/25 via-blue-500/12 to-transparent blur-3xl"></div>
+        <p class="relative font-mono text-xs uppercase tracking-[0.32em] text-cyan-300/90">07 / Connect</p>
+        <h2 class="relative mx-auto mt-3 max-w-2xl font-display text-3xl font-bold tracking-tight text-white sm:text-5xl">Let’s Build Something <span class="text-gradient-hero">Meaningful Together</span></h2>
+        <p class="relative mx-auto mt-4 max-w-xl text-sm leading-relaxed text-slate-400 sm:text-base">Open to conversations around AI, creative technology, student collaborations, and startup ideas. Connect via LinkedIn, GitHub, or email.</p>
+
+        <!-- LinkedIn & GitHub only (+ Email requested) -->
+        <div class="relative mx-auto mt-10 grid max-w-3xl gap-4 sm:grid-cols-2">
+          <a href="https://www.linkedin.com/in/your-linkedin-id" target="_blank" rel="noopener noreferrer" class="glass-panel glass-hover group flex items-center justify-between rounded-2xl border border-white/12 p-5 text-left">
+            <div class="flex items-center gap-4">
+              <span class="flex h-12 w-12 items-center justify-center rounded-xl border border-blue-400/30 bg-gradient-to-br from-blue-500/25 to-cyan-500/20 text-cyan-200">
+                <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 24 24"><path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z"/></svg>
+              </span>
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="font-display text-lg font-bold text-white">LinkedIn</span>
+                  <span class="rounded-full border border-amber-400/30 bg-amber-500/10 px-2 py-0.5 font-mono text-[9px] uppercase tracking-wider text-amber-200">Placeholder</span>
+                </div>
+                <p class="mt-0.5 font-mono text-[11px] text-slate-400">linkedin.com/in/your-linkedin-id</p>
+              </div>
+            </div>
+            <svg class="h-5 w-5 text-slate-400 transition group-hover:text-cyan-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M7 17L17 7M7 7h10v10"/></svg>
+          </a>
+
+          <a href="https://github.com/your-github-username" target="_blank" rel="noopener noreferrer" class="glass-panel glass-hover group flex items-center justify-between rounded-2xl border border-white/12 p-5 text-left">
+            <div class="flex items-center gap-4">
+              <span class="flex h-12 w-12 items-center justify-center rounded-xl border border-violet-400/30 bg-gradient-to-br from-violet-500/25 to-blue-500/20 text-violet-200">
+                <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2A10 10 0 0 0 2 12c0 4.42 2.87 8.17 6.84 9.5.5.08.66-.23.66-.5v-1.69c-2.77.6-3.36-1.34-3.36-1.34-.46-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.87 1.52 2.34 1.07 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.92 0-1.11.38-2 1.03-2.71-.1-.25-.45-1.29.1-2.64 0 0 .84-.27 2.75 1.02.79-.22 1.65-.33 2.5-.33.85 0 1.71.11 2.5.33 1.91-1.29 2.75-1.02 2.75-1.02.55 1.35.2 2.39.1 2.64.65.71 1.03 1.6 1.03 2.71 0 3.82-2.34 4.66-4.57 4.91.36.31.69.92.69 1.85V21c0 .27.16.59.67.5C19.14 20.16 22 16.42 22 12A10 10 0 0 0 12 2z"/></svg>
+              </span>
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="font-display text-lg font-bold text-white">GitHub</span>
+                  <span class="rounded-full border border-amber-400/30 bg-amber-500/10 px-2 py-0.5 font-mono text-[9px] uppercase tracking-wider text-amber-200">Placeholder</span>
+                </div>
+                <p class="mt-0.5 font-mono text-[11px] text-slate-400">github.com/your-github-username</p>
+              </div>
+            </div>
+            <svg class="h-5 w-5 text-slate-400 transition group-hover:text-cyan-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M7 17L17 7M7 7h10v10"/></svg>
+          </a>
+        </div>
+
+        <!-- Direct Email Bar -->
+        <div class="relative mx-auto mt-4 flex max-w-3xl flex-col items-center justify-between gap-3 rounded-2xl border border-white/10 bg-white/[0.025] px-5 py-4 sm:flex-row">
+          <div class="flex items-center gap-3 text-left">
+            <span class="flex h-10 w-10 items-center justify-center rounded-xl border border-cyan-400/25 bg-cyan-500/15 text-cyan-200">
+              <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>
+            </span>
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="font-mono text-[10px] uppercase tracking-[0.2em] text-slate-400">Direct Email</span>
+                <span class="rounded-full border border-amber-400/30 bg-amber-500/10 px-2 py-0.5 font-mono text-[9px] uppercase tracking-wider text-amber-200">Placeholder</span>
+              </div>
+              <a href="mailto:your.email@example.com" class="text-sm font-medium text-white transition hover:text-cyan-300">your.email@example.com</a>
+            </div>
+          </div>
+          <button id="copy-email-btn" type="button" class="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.05] px-4 py-2 text-xs font-medium text-slate-200 transition hover:border-cyan-400/45 hover:text-white">
+            <span id="copy-email-label">Copy Email</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="mt-10 flex flex-col items-center justify-between gap-4 border-t border-white/[0.07] pt-6 text-xs text-slate-500 sm:flex-row">
+        <div class="flex items-center gap-3">
+          <span class="font-display font-bold tracking-wider text-slate-200">ANJALI CHAKOR</span>
+          <span class="hidden text-slate-700 sm:inline">•</span>
+          <span class="hidden sm:inline">Creative Mind. Technology Driven.</span>
+        </div>
+        <div class="flex items-center gap-4">
+          <p class="font-mono text-[11px]">© 2026 Anjali Chakor</p>
+          <a href="#home" aria-label="Scroll to top" class="flex h-9 w-9 items-center justify-center rounded-full border border-white/12 bg-white/[0.04] text-slate-300 transition hover:border-cyan-400/50 hover:text-cyan-200">↑</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- PROJECT CASE STUDY MODAL -->
+  <div id="project-modal" class="modal-backdrop fixed inset-0 z-[80] flex items-center justify-center bg-[#020208]/88 p-4 backdrop-blur-xl sm:p-6" role="dialog" aria-modal="true">
+    <div class="modal-card glass-panel relative max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-3xl border border-white/15 bg-[#070818]/96 shadow-[0_30px_100px_-15px_rgba(0,0,0,.95)]">
+      <button id="project-modal-close" type="button" aria-label="Close modal" class="sticky right-4 top-4 z-20 float-right m-4 flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-black/60 text-white backdrop-blur-md transition hover:border-cyan-400/50">✕</button>
+      <div id="project-modal-body"></div>
+    </div>
+  </div>
+
+  <!-- GALLERY LIGHTBOX -->
+  <div id="lightbox-modal" class="modal-backdrop fixed inset-0 z-[85] flex items-center justify-center bg-[#020208]/92 p-4 backdrop-blur-2xl sm:p-8" role="dialog" aria-modal="true">
+    <button id="lb-close" type="button" aria-label="Close lightbox" class="fixed right-5 top-5 z-30 flex h-11 w-11 items-center justify-center rounded-full border border-white/15 bg-white/5 text-white transition hover:border-cyan-400/50">✕</button>
+    <button id="lb-prev" type="button" aria-label="Previous" class="fixed left-3 top-1/2 z-30 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-white/15 bg-black/55 text-white transition hover:border-cyan-400/50 sm:left-6">‹</button>
+    <button id="lb-next" type="button" aria-label="Next" class="fixed right-3 top-1/2 z-30 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-white/15 bg-black/55 text-white transition hover:border-cyan-400/50 sm:right-6">›</button>
+    <div id="lightbox-body" class="modal-card glass-panel flex max-h-[88vh] w-full max-w-3xl flex-col overflow-hidden rounded-3xl border border-white/15 bg-[#070817]/95"></div>
+  </div>
+
+  <script src="js/script.js"></script>
+</body>
+</html>
